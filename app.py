@@ -46,11 +46,10 @@ def home():
                 files_html += f"""
                 <li>
                     {escape(filename)}
-                    <form action="/delete" method="POST"
-                          style="display:inline;">
+                    <form action="/delete" method="POST">
                         <input type="hidden" name="filename"
                                value="{escape(filename)}">
-                        <button type="submit">Delete</button>
+                        <button class="delete-btn" type="submit">Delete</button>
                     </form>
                 </li>
                 """
@@ -60,19 +59,126 @@ def home():
         files_html = "<li>Could not load files.</li>"
 
     return f"""
-    <h1>My AWS File Upload Website</h1>
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>AWS File Upload Website</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <p>Select a file to upload:</p>
+        <style>
+            body {{
+                font-family: Arial, sans-serif;
+                background-color: #f4f4f4;
+                color: #333;
+                margin: 0;
+                padding: 20px;
+            }}
 
-    <form method="POST" enctype="multipart/form-data">
-        <input type="file" name="file" required>
-        <button type="submit">Upload to S3</button>
-    </form>
+            .container {{
+                max-width: 700px;
+                margin: 30px auto;
+            }}
 
-    <p>{escape(message)}</p>
+            h1 {{
+                text-align: center;
+                margin-bottom: 30px;
+            }}
 
-    <h2>Uploaded Files</h2>
-    <ul>{files_html}</ul>
+            h2 {{
+                margin-top: 0;
+            }}
+
+            .section {{
+                background-color: white;
+                padding: 20px;
+                margin-bottom: 20px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+            }}
+
+            input[type="file"] {{
+                display: block;
+                margin-bottom: 10px;
+                max-width: 100%;
+            }}
+
+            button {{
+                color: white;
+                padding: 8px 15px;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }}
+
+            .upload-btn {{
+                background-color: #3678bc;
+            }}
+
+            .delete-btn {{
+                background-color: #d9534f;
+            }}
+
+            button:hover {{
+                opacity: 0.85;
+            }}
+
+            ul {{
+                list-style: none;
+                padding: 0;
+            }}
+
+            li {{
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 15px;
+                padding: 12px 0;
+                border-bottom: 1px solid #ddd;
+                overflow-wrap: anywhere;
+            }}
+
+            .file-limit {{
+                font-size: 13px;
+                color: #666;
+            }}
+
+            .message {{
+                font-weight: bold;
+            }}
+        </style>
+    </head>
+
+    <body>
+        <div class="container">
+
+            <h1>My AWS File Upload Website</h1>
+
+            <div class="section">
+                <h2>Upload a File</h2>
+
+                <p>Select a file to upload to Amazon S3.</p>
+
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="file" name="file" required>
+
+                    <p class="file-limit">Maximum upload request size: 5 MB</p>
+
+                    <button class="upload-btn" type="submit">
+                        Upload to S3
+                    </button>
+                </form>
+
+                <p class="message">{escape(message)}</p>
+            </div>
+
+            <div class="section">
+                <h2>Uploaded Files</h2>
+                <ul>{files_html or "<li>No files uploaded yet.</li>"}</ul>
+            </div>
+
+        </div>
+    </body>
+    </html>
     """
 
 @app.route("/delete", methods=["POST"])
@@ -95,4 +201,3 @@ def delete_file():
 
 if __name__ == "__main__":
     app.run(debug=True)
-
